@@ -1073,6 +1073,9 @@ body.over-hero #main-navigation:not(.scrolled) .theme-toggle svg {
     .contact-secondary .glass-btn { flex: 1; padding-left: 0.8rem; padding-right: 0.8rem; }
 }
 
+/* Formularul pe WhatsApp: fara email, numele ocupa tot randul */
+.minimal-form.is-whatsapp .form-row { grid-template-columns: 1fr; }
+
 .minimal-form {
     display: flex;
     flex-direction: column;

@@ -136,6 +136,11 @@
             'contact.emailLine': 'Preferi emailul?',
             'contact.whatsapp': 'WhatsApp',
             'contact.call': 'Sună-mă',
+            'contact.or.wa': 'sau pe WhatsApp',
+            'contact.wa.label': 'Scrie-mi pe WhatsApp',
+            'contact.wa.placeholder': 'Mesajul tău',
+            'contact.wa.send': 'Trimite pe WhatsApp',
+            'contact.wa.hello': 'Bună! Sunt {name}.',
             /* ---- verificator de disponibilitate (nu rezervari, fara preturi) ---- */
             'availability.title': 'Sunt liber atunci?',
             'availability.sub': 'Vezi dintr-o privire ce zile sunt libere. Fără formular lung și fără așteptare.',
@@ -326,6 +331,11 @@
             'contact.emailLine': 'Prefer email?',
             'contact.whatsapp': 'WhatsApp',
             'contact.call': 'Call me',
+            'contact.or.wa': 'or on WhatsApp',
+            'contact.wa.label': 'Message me on WhatsApp',
+            'contact.wa.placeholder': 'Your message',
+            'contact.wa.send': 'Send on WhatsApp',
+            'contact.wa.hello': 'Hi! I am {name}.',
             /* ---- availability checker (not booking, no prices) ---- */
             'availability.title': 'Am I free then?',
             'availability.sub': 'See at a glance which days are free. No long form, no waiting.',

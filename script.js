@@ -950,18 +950,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const renderContactSecondary = () => {
         const box = document.getElementById('contactSecondary');
         const c = window.SITE_CONTACT || {};
-        if (!box || (!c.whatsapp && !c.phone)) return;
+        // WhatsApp nu mai are buton separat: formularul de mai jos trimite pe WhatsApp
+        if (!box || !c.phone) return;
         const T = (k, f) => (window.SiteI18n ? window.SiteI18n.t(k) : f);
         box.innerHTML = '';
-        if (c.whatsapp) {
-            const a = document.createElement('a');
-            a.className = 'glass-btn magnetic';
-            a.href = `https://wa.me/${c.whatsapp.replace(/\D/g, '')}`;
-            a.target = '_blank';
-            a.rel = 'noopener';
-            a.textContent = T('contact.whatsapp', 'WhatsApp');
-            box.appendChild(a);
-        }
         if (c.phone) {
             const a = document.createElement('a');
             a.className = 'glass-btn magnetic';
@@ -973,6 +965,54 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     renderContactSecondary();
     document.addEventListener('sitelanguagechange', renderContactSecondary);
+
+    /* 3g. Formularul de contact trimite pe WhatsApp (2026-12-10, cererea lui
+       Serban): fara camp de email si fara „Spune-mi povestea ta" — doar numele
+       si mesajul, iar butonul deschide WhatsApp cu textul deja scris (inclusiv
+       data aleasa in calendar). Se activeaza DOAR cand SITE_CONTACT.whatsapp e
+       completat; altfel formularul ramane cel vechi, pe email (si fara JS la fel). */
+    const setupWhatsAppForm = () => {
+        const form = document.getElementById('contact-form');
+        const num = String((window.SITE_CONTACT || {}).whatsapp || '').replace(/\D/g, '');
+        if (!form || !num) return;
+        const T = (k, f) => (window.SiteI18n ? window.SiteI18n.t(k) : f);
+
+        // Schimbam cheile de traducere, ca la schimbarea limbii i18n.js sa puna
+        // textele noi, nu pe cele vechi.
+        const rekey = (el, key, fallback, attr = 'data-i18n') => {
+            if (!el) return;
+            el.setAttribute(attr, key);
+            if (attr === 'data-i18n') el.textContent = T(key, fallback);
+            else el.setAttribute('placeholder', T(key, fallback));
+        };
+
+        form.classList.add('is-whatsapp');
+        const email = form.querySelector('#email');
+        if (email) email.closest('.input-group').remove();
+        const msg = form.querySelector('#message');
+        rekey(form.querySelector('label[for="message"]'), 'contact.wa.label', 'Scrie-mi pe WhatsApp');
+        rekey(msg, 'contact.wa.placeholder', 'Mesajul tău', 'data-i18n-placeholder');
+        rekey(form.querySelector('button[type="submit"]'), 'contact.wa.send', 'Trimite pe WhatsApp');
+        rekey(document.querySelector('.contact-or'), 'contact.or.wa', 'sau pe WhatsApp');
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault(); // campurile "required" sunt verificate de browser inainte
+            const name = (form.querySelector('#name') || {}).value || '';
+            const hello = T('contact.wa.hello', 'Bună! Sunt {name}.').replace('{name}', name.trim());
+            // Mesajul pus de calendar incepe si el cu „Bună!" — nu salutam de doua ori
+            const body = (msg && msg.value || '').trim()
+                .replace(/^(bun[ăa]|salut|hi|hello)\s*[!,.]?\s*/i, '');
+            const text = `${hello}\n\n${body}`;
+            const a = document.createElement('a');
+            a.href = `https://wa.me/${num}?text=${encodeURIComponent(text)}`;
+            a.target = '_blank';
+            a.rel = 'noopener';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+        });
+    };
+    setupWhatsAppForm();
 
     /* 4. Manifest-driven Gallery (sections/tabs) & Lightbox */
     let galleryImages = []; // Store the paths currently shown, for the lightbox
