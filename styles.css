@@ -1053,6 +1053,11 @@ body.over-hero #main-navigation:not(.scrolled) .theme-toggle svg {
     background: var(--hairline-strong);
 }
 
+/* Iconitele de contact (WhatsApp, telefon, email) */
+.contact-ico { width: 18px; height: 18px; flex: none; margin-right: 0.85rem; }
+.contact-ico--wa { color: #25D366; width: 19px; height: 19px; }
+.contact-email .contact-ico--mail { width: 15px; height: 15px; margin-right: 0.45rem; vertical-align: -2px; }
+
 .contact-email {
     margin-top: 4rem;
     font-size: 0.85rem;
@@ -1062,10 +1067,10 @@ body.over-hero #main-navigation:not(.scrolled) .theme-toggle svg {
 .contact-email a {
     color: var(--color-text-primary);
     text-decoration: none;
-    border-bottom: 1px solid var(--hairline-strong);
     margin-left: 0.3rem;
     overflow-wrap: anywhere;
 }
+.contact-email a span { border-bottom: 1px solid var(--hairline-strong); }
 
 @media (max-width: 560px) {
     .contact-primary { flex-wrap: wrap; justify-content: center; padding: 1.05rem 1.4rem; width: 100%; }
