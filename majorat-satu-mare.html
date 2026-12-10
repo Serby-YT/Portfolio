@@ -106,7 +106,7 @@
         })();
     </script>
 
-    <link rel="stylesheet" href="/styles.css?v=84">
+    <link rel="stylesheet" href="/styles.css?v=85">
     <link rel="stylesheet" href="/availability.css?v=8">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -359,6 +359,20 @@
                 <h2 class="massive-text">Scrie-mi</h2>
                 <p class="contact-sub">Data, locul și câteva cuvinte despre petrecere.</p>
 
+                <!-- Canalele de contact (2026-12-10), in ordinea in care raspunde
+                     Serban: Instagram primul, apoi WhatsApp/telefon (apar singure cand
+                     se completeaza SITE_CONTACT in script.js), emailul ULTIMUL, sub formular. -->
+                <div class="contact-channels">
+                    <a class="contact-primary" href="https://ig.me/m/serby.photo" target="_blank" rel="noopener">
+                        <img src="/assets/instagram.webp" width="22" height="22" alt="">
+                        <span data-i18n="contact.ig">Scrie-mi pe Instagram</span>
+                        <span class="contact-handle">@serby.photo</span>
+                    </a>
+                    <div class="contact-secondary" id="contactSecondary" hidden></div>
+                </div>
+                <div class="contact-or" data-i18n="contact.or">sau lasă-mi un mesaj aici</div>
+
+
                 <form id="contact-form" class="minimal-form" action="https://formsubmit.co/contact@serban-photo.com"
                     method="POST">
                     <input type="hidden" name="_subject" value="Cerere majorat — serban-photo.com">
@@ -388,6 +402,8 @@
                     </div>
                     <button type="submit" class="glass-btn magnetic" data-i18n="contact.send">Trimite mesajul</button>
                 </form>
+                <p class="contact-email"><span data-i18n="contact.emailLine">Preferi emailul?</span>
+                    <a href="mailto:contact@serban-photo.com">contact@serban-photo.com</a></p>
             </div>
         </section>
     </main>
@@ -418,9 +434,9 @@
         </div>
     </div>
 
-    <script src="/i18n.js?v=33" defer></script>
-    <script src="/availability.js?v=7" defer></script>
-    <script src="/script.js?v=58" defer></script>
+    <script src="/i18n.js?v=34" defer></script>
+    <script src="/availability.js?v=8" defer></script>
+    <script src="/script.js?v=59" defer></script>
 </body>
 
 </html>

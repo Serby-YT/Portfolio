@@ -289,17 +289,20 @@
         }
         if (kind !== 'free') { box.hidden = true; return; }
 
+        var C = window.SITE_CONTACT || CONTACT;
         var links = '<a href="#contact" data-av-contact>' + t('availability.cta.contact') + '</a>';
-        if (CONTACT.instagram) {
-            links += '<a href="https://instagram.com/' + CONTACT.instagram +
+        if (C.instagram) {
+            links += '<a href="https://ig.me/m/' + C.instagram +
                      '" target="_blank" rel="noopener">' + t('availability.cta.instagram') + '</a>';
         }
-        if (CONTACT.email) links += '<a href="mailto:' + CONTACT.email + '">' + CONTACT.email + '</a>';
-        if (CONTACT.whatsapp) {
-            links += '<a href="https://wa.me/' + CONTACT.whatsapp + '" target="_blank" rel="noopener">WhatsApp</a>';
-        } else if (CONTACT.phone) {
-            links += '<a href="tel:' + CONTACT.phone + '">' + CONTACT.phone + '</a>';
+        if (C.whatsapp) {
+            links += '<a href="https://wa.me/' + String(C.whatsapp).replace(/\D/g, '') + '" target="_blank" rel="noopener">WhatsApp</a>';
         }
+        if (C.phone) {
+            links += '<a href="tel:' + String(C.phone).replace(/[^\d+]/g, '') + '">' + C.phone + '</a>';
+        }
+        /* Emailul ULTIMUL (2026-12-10): Serban il foloseste rar. */
+        if (C.email) links += '<a href="mailto:' + C.email + '">' + C.email + '</a>';
 
         box.innerHTML =
             '<strong>' + t('availability.free.title').replace('{date}', longDate(isoStr)) + '</strong><br>' +

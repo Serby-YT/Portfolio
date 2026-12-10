@@ -987,6 +987,92 @@ body.over-hero #main-navigation:not(.scrolled) .theme-toggle svg {
     z-index: 2;
 }
 
+/* Canalele de contact (2026-12-10): Instagram mare si plin, WhatsApp/telefon
+   dedesubt cand exista, apoi formularul; emailul mic, la final. */
+.contact-sub { margin-bottom: 3.2rem; }
+
+.contact-channels {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 3.6rem;
+}
+
+.contact-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 1.15rem 2.2rem;
+    border-radius: 999px;
+    background: var(--color-text-primary);
+    color: var(--color-bg-primary);
+    text-decoration: none;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    box-shadow: var(--shadow-soft);
+    transition: transform 0.4s var(--ease-out), opacity 0.3s ease;
+}
+.contact-primary img { width: 22px; height: 22px; border-radius: 6px; }
+.contact-handle {
+    font-weight: 400;
+    letter-spacing: 1px;
+    text-transform: none;
+    opacity: 0.6;
+}
+@media (hover: hover) and (pointer: fine) {
+    .contact-primary:hover { transform: translateY(-2px); }
+}
+.contact-primary:active { transform: scale(0.97); }
+
+.contact-secondary {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.8rem;
+}
+
+.contact-or {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    margin: 0 auto 3rem;
+    max-width: 520px;
+    font-size: 0.68rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+}
+.contact-or::before,
+.contact-or::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--hairline-strong);
+}
+
+.contact-email {
+    margin-top: 4rem;
+    font-size: 0.85rem;
+    font-weight: 300;
+    color: var(--color-text-secondary);
+}
+.contact-email a {
+    color: var(--color-text-primary);
+    text-decoration: none;
+    border-bottom: 1px solid var(--hairline-strong);
+    margin-left: 0.3rem;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 560px) {
+    .contact-primary { flex-wrap: wrap; justify-content: center; padding: 1.05rem 1.4rem; width: 100%; }
+    .contact-secondary { width: 100%; }
+    .contact-secondary .glass-btn { flex: 1; padding-left: 0.8rem; padding-right: 0.8rem; }
+}
+
 .minimal-form {
     display: flex;
     flex-direction: column;

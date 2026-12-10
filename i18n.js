@@ -131,6 +131,11 @@
             'contact.message.placeholder': 'Mesaj / Solicitare',
             'contact.message.label': 'Spune-mi povestea ta',
             'contact.send': 'Trimite mesajul',
+            'contact.ig': 'Scrie-mi pe Instagram',
+            'contact.or': 'sau lasă-mi un mesaj aici',
+            'contact.emailLine': 'Preferi emailul?',
+            'contact.whatsapp': 'WhatsApp',
+            'contact.call': 'Sună-mă',
             /* ---- verificator de disponibilitate (nu rezervari, fara preturi) ---- */
             'availability.title': 'Sunt liber atunci?',
             'availability.sub': 'Vezi dintr-o privire ce zile sunt libere. Fără formular lung și fără așteptare.',
@@ -316,6 +321,11 @@
             'contact.message.placeholder': 'Message / Inquiry',
             'contact.message.label': 'Tell me your story',
             'contact.send': 'Send message',
+            'contact.ig': 'Message me on Instagram',
+            'contact.or': 'or leave me a message here',
+            'contact.emailLine': 'Prefer email?',
+            'contact.whatsapp': 'WhatsApp',
+            'contact.call': 'Call me',
             /* ---- availability checker (not booking, no prices) ---- */
             'availability.title': 'Am I free then?',
             'availability.sub': 'See at a glance which days are free. No long form, no waiting.',

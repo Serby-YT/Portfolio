@@ -1,3 +1,16 @@
+/* Datele de contact, intr-un singur loc (2026-12-10). Ordinea de pe site:
+   Instagram, apoi WhatsApp / telefon, emailul ULTIMUL. Instagram si emailul
+   sunt scrise direct in HTML; WhatsApp si telefonul apar singure, pe toate
+   paginile, de indata ce se completeaza aici (format international, fara +
+   si spatii la whatsapp: '407xxxxxxxx'; telefon: '+40 7xx xxx xxx').
+   availability.js citeste tot de aici. */
+window.SITE_CONTACT = {
+    instagram: 'serby.photo',
+    whatsapp: '',
+    phone: '',
+    email: 'contact@serban-photo.com'
+};
+
 document.addEventListener('DOMContentLoaded', () => {
     /* 1. Cursorul personalizat a fost scos — folosim cursorul normal al
        sistemului, deci nu mai desenam punctul si cercul care il urmarea. */
@@ -932,6 +945,34 @@ document.addEventListener('DOMContentLoaded', () => {
         window.addEventListener('resize', setDistance, { passive: true });
     };
     loadPhoneDemo();
+
+    /* 3f. WhatsApp / telefon in sectiunea de contact — doar daca sunt completate */
+    const renderContactSecondary = () => {
+        const box = document.getElementById('contactSecondary');
+        const c = window.SITE_CONTACT || {};
+        if (!box || (!c.whatsapp && !c.phone)) return;
+        const T = (k, f) => (window.SiteI18n ? window.SiteI18n.t(k) : f);
+        box.innerHTML = '';
+        if (c.whatsapp) {
+            const a = document.createElement('a');
+            a.className = 'glass-btn magnetic';
+            a.href = `https://wa.me/${c.whatsapp.replace(/\D/g, '')}`;
+            a.target = '_blank';
+            a.rel = 'noopener';
+            a.textContent = T('contact.whatsapp', 'WhatsApp');
+            box.appendChild(a);
+        }
+        if (c.phone) {
+            const a = document.createElement('a');
+            a.className = 'glass-btn magnetic';
+            a.href = `tel:${c.phone.replace(/[^\d+]/g, '')}`;
+            a.textContent = T('contact.call', 'Sună-mă');
+            box.appendChild(a);
+        }
+        box.hidden = false;
+    };
+    renderContactSecondary();
+    document.addEventListener('sitelanguagechange', renderContactSecondary);
 
     /* 4. Manifest-driven Gallery (sections/tabs) & Lightbox */
     let galleryImages = []; // Store the paths currently shown, for the lightbox
