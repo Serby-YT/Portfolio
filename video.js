@@ -148,13 +148,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     /* ---- Index: lista de proiecte -------------------------------------- */
-    let activeFilter = 'All';
+    // video.html?k=Nunți — placile de film de pe prima pagina deschid direct tipul lor
+    let activeFilter = params.get('k') || 'All';
 
     function renderTabs() {
         const container = document.getElementById('video-tabs');
         if (!container) return;
         const kinds = [...new Set(projects.map(p => p.kind).filter(Boolean))];
         if (!kinds.length) { container.innerHTML = ''; return; }
+        if (activeFilter !== 'All' && !kinds.includes(activeFilter)) activeFilter = 'All';
 
         const tabs = ['All', ...kinds];
         container.innerHTML = '';

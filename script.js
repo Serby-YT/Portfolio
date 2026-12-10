@@ -555,21 +555,56 @@ document.addEventListener('DOMContentLoaded', () => {
         let shown = 0;   // indicele fotografiei vizibile in `files`
         let cur = 0;     // care dintre cele doua straturi e in fata
 
-        const advance = () => {
+        /* Trecerea fara "flash" (2026-12-10). Doua cauze vechi:
+           1) fotografia noua primea sursa chiar in clipa in care incepea sa
+              apara, deci se estompa un cadru inca neincarcat (negru);
+           2) cele doua straturi se estompau simultan, deci la mijloc se vedea
+              fundalul intunecat.
+           Acum: asteptam decode() pe fotografia noua, ea apare PESTE cea veche,
+           iar cea veche ramane opaca dedesubt (.is-under) pana la final. Apoi
+           stratul ascuns primeste deja urmatoarea fotografie, cu ~6s inainte. */
+        const FADE_MS = 1800;
+        let busy = false;
+        const advance = async () => {
+            if (busy) return;
+            busy = true;
             const nextIdx = (shown + 1) % files.length;
             const incoming = slides[1 - cur];
-            // Stratul din spate e invizibil de 5s: ii putem schimba sursa
-            // fara sa se vada nimic.
+            const outgoing = slides[cur];
             applyFile(incoming, files[nextIdx]);
+            const img = incoming.querySelector('img');
+            try {
+                if (img.decode) await img.decode();
+            } catch (e) {
+                busy = false; // inca nu s-a incarcat: incercam la urmatorul tic
+                return;
+            }
+            outgoing.classList.add('is-under');
+            outgoing.classList.remove('active');
             incoming.classList.add('active');
-            slides[cur].classList.remove('active');
             cur = 1 - cur;
             shown = nextIdx;
+            // Stratul vechi se elibereaza abia cand cel nou a ajuns COMPLET
+            // vizibil (transitionend), nu dupa un timp fix — pe un telefon lent
+            // trecerea poate intarzia. Timer-ul e doar plasa de siguranta.
+            let done = false;
+            const finish = () => {
+                if (done) return;
+                done = true;
+                incoming.removeEventListener('transitionend', onEnd);
+                outgoing.classList.remove('is-under');
+                // ascuns acum: il pregatim pentru urmatoarea trecere
+                applyFile(outgoing, files[(shown + 1) % files.length]);
+                busy = false;
+            };
+            const onEnd = (e) => { if (e.propertyName === 'opacity') finish(); };
+            incoming.addEventListener('transitionend', onEnd);
+            setTimeout(finish, FADE_MS + 1500);
         };
 
         let timer = null;
         const startRotation = () => {
-            if (timer === null) timer = setInterval(advance, 5000);
+            if (timer === null) timer = setInterval(advance, 6000);
         };
 
         whenIdle(() => {
@@ -702,51 +737,136 @@ document.addEventListener('DOMContentLoaded', () => {
         const sections = manifest.sections || [];
         const photos = manifest.photos || [];
 
+        /* Filmele intra in aceeasi grila (2026-12-10): cate o placa pentru
+           fiecare tip din video.html (Nunți, Evenimente, Proiecte), cu bucla
+           primului proiect care are una. Placile se alterneaza foto / film. */
+        const projects = (manifest.videoProjects || []).filter(p => p && p.slug && p.cover);
+        // Filmele de eveniment (ce vinde) inaintea proiectelor personale
+        const FIRST = ['Nunți', 'Evenimente'];
+        const kinds = [...new Set(projects.map(p => p.kind).filter(Boolean))]
+            .sort((a, b) => (FIRST.indexOf(a) + 1 || 99) - (FIRST.indexOf(b) + 1 || 99));
+
+        const T = (key, fallback) => (window.SiteI18n ? window.SiteI18n.t(key) : fallback);
+        const reduced = window.matchMedia
+            && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        /* O singura observare pentru toate buclele: pornesc doar cat sunt pe
+           ecran si se opresc cand ies — trei videoclipuri care merg degeaba in
+           fundal ar manca bateria telefonului. Sursa se pune abia la prima
+           aparitie, ca sa nu se descarce odata cu pagina. */
+        const loopObserver = ('IntersectionObserver' in window) ? new IntersectionObserver(entries => {
+            entries.forEach(e => {
+                const v = e.target;
+                if (e.isIntersecting) {
+                    if (!v.src && v.dataset.src) v.src = v.dataset.src;
+                    v.play().then(() => v.classList.add('is-playing')).catch(() => { });
+                } else if (!v.paused) {
+                    v.pause();
+                }
+            });
+        }, { threshold: 0.25 }) : null;
+
+        const makeTile = ({ href, cover, srcset, label, countText, loop, isFilm, eager, delay }) => {
+            const tile = document.createElement('a');
+            tile.className = 'category-tile fade-in' + (isFilm ? ' is-film' : '') + (delay ? ` ${delay}` : '');
+            tile.href = href;
+
+            const img = document.createElement('img');
+            img.loading = eager ? 'eager' : 'lazy';
+            img.decoding = 'async';
+            img.src = cover;
+            if (srcset) {
+                img.srcset = srcset;
+                img.sizes = '(max-width: 900px) 50vw, 33vw';
+            }
+            img.alt = label;
+            tile.appendChild(img);
+
+            if (loop && !reduced && loopObserver) {
+                const v = document.createElement('video');
+                v.className = 'category-tile-loop';
+                v.muted = true;
+                v.loop = true;
+                v.playsInline = true;
+                v.setAttribute('playsinline', '');
+                v.preload = 'none';
+                v.setAttribute('aria-hidden', 'true');
+                v.dataset.src = loop;
+                tile.appendChild(v);
+                loopObserver.observe(v);
+            }
+
+            const scrim = document.createElement('div');
+            scrim.className = 'category-tile-scrim';
+            tile.appendChild(scrim);
+
+            if (isFilm) {
+                const badge = document.createElement('div');
+                badge.className = 'category-tile-play';
+                badge.setAttribute('aria-hidden', 'true');
+                tile.appendChild(badge);
+            }
+
+            const labelBox = document.createElement('div');
+            labelBox.className = 'category-tile-label';
+            const count = document.createElement('div');
+            count.className = 'category-tile-count';
+            count.textContent = countText;
+            const name = document.createElement('h3');
+            name.className = 'category-tile-name';
+            name.textContent = label;
+            labelBox.appendChild(count);
+            labelBox.appendChild(name);
+            tile.appendChild(labelBox);
+            return tile;
+        };
+
         const render = () => {
+            if (loopObserver) loopObserver.disconnect(); // la schimbarea limbii placile se refac
             grid.innerHTML = '';
-            sections.forEach((section, i) => {
+            const photoTiles = [];
+            sections.forEach(section => {
                 const inSection = photos.filter(p => p.section === section);
                 if (!inSection.length) return; // fara fotografii nu desenam placa
-
                 // Thumbnail-ul ales din admin (steluta); daca nu e setat sau nu mai
                 // e valabil, cadem pe prima poza din sectiune, ca pana acum.
                 const chosen = (manifest.section_covers || {})[section];
                 const cover = inSection.find(p => p.file === chosen) || inSection[0];
-                const label = window.SiteI18n ? window.SiteI18n.dataName(section) : section;
-                const word = window.SiteI18n
-                    ? window.SiteI18n.t(inSection.length === 1 ? 'collections.count.one' : 'collections.count.many')
-                    : (inSection.length === 1 ? 'fotografie' : 'fotografii');
+                const word = T(inSection.length === 1 ? 'collections.count.one' : 'collections.count.many',
+                    inSection.length === 1 ? 'fotografie' : 'fotografii');
+                photoTiles.push({
+                    href: `portfolio.html?cat=${encodeURIComponent(section)}`,
+                    cover: `/assets/${cover.file}`,
+                    srcset: `/assets/${cover.file.replace(/\.webp$/, '_sm.webp')} 1000w, /assets/${cover.file} 2000w`,
+                    label: window.SiteI18n ? window.SiteI18n.dataName(section) : section,
+                    countText: `${inSection.length} ${word}`,
+                });
+            });
 
-                const tile = document.createElement('a');
-                tile.className = 'category-tile fade-in' + (i === 1 ? ' delay-1' : i > 1 ? ' delay-2' : '');
-                tile.href = `portfolio.html?cat=${encodeURIComponent(section)}`;
-                tile.dataset.section = section;
+            const filmTiles = kinds.map(kind => {
+                const inKind = projects.filter(p => p.kind === kind);
+                const lead = inKind.find(p => p.loop) || inKind[0];
+                const word = T(inKind.length === 1 ? 'work.film.one' : 'work.film.many',
+                    inKind.length === 1 ? 'film' : 'filme');
+                return {
+                    href: `video.html?k=${encodeURIComponent(kind)}`,
+                    cover: `/assets/${lead.cover}`,
+                    loop: lead.loop ? `/assets/${lead.loop}` : null,
+                    label: window.SiteI18n ? window.SiteI18n.dataName(kind) : kind,
+                    countText: `${inKind.length} ${word}`,
+                    isFilm: true,
+                };
+            });
 
-                const img = document.createElement('img');
-                img.loading = i < 2 ? 'eager' : 'lazy';
-                img.src = `/assets/${cover.file}`;
-                img.srcset = `/assets/${cover.file.replace(/\.webp$/, '_sm.webp')} 1000w, /assets/${cover.file} 2000w`;
-                img.sizes = '(max-width: 900px) 100vw, 50vw';
-                img.alt = label;
-                tile.appendChild(img);
+            // foto, film, foto, film... — ce ramane se adauga la sfarsit
+            const ordered = [];
+            for (let i = 0; i < Math.max(photoTiles.length, filmTiles.length); i++) {
+                if (photoTiles[i]) ordered.push(photoTiles[i]);
+                if (filmTiles[i]) ordered.push(filmTiles[i]);
+            }
 
-                const scrim = document.createElement('div');
-                scrim.className = 'category-tile-scrim';
-                tile.appendChild(scrim);
-
-                const labelBox = document.createElement('div');
-                labelBox.className = 'category-tile-label';
-                const name = document.createElement('h2');
-                name.className = 'category-tile-name';
-                name.textContent = label;
-                const count = document.createElement('div');
-                count.className = 'category-tile-count';
-                count.textContent = `${inSection.length} ${word}`;
-                // contorul mic deasupra, numele mare dedesubt
-                labelBox.appendChild(count);
-                labelBox.appendChild(name);
-                tile.appendChild(labelBox);
-
+            ordered.forEach((t, i) => {
+                const tile = makeTile({ ...t, eager: i < 3, delay: ['', 'delay-1', 'delay-2'][i % 3] });
                 grid.appendChild(tile);
                 if (window.observer) window.observer.observe(tile);
             });
@@ -756,6 +876,62 @@ document.addEventListener('DOMContentLoaded', () => {
         document.addEventListener('sitelanguagechange', render);
     };
     loadCategoryTiles();
+
+    /* 3e. Telefonul din "De ce eu" (2026-12-10): o galerie de proba, din
+       fotografiile sectiunii Evenimente, care defileaza incet in sus si inapoi.
+       E doar o ilustratie (aria-hidden) — pana cand Serban alege o galerie
+       reala de client, cu acordul acestuia. */
+    const loadPhoneDemo = async () => {
+        const grid = document.getElementById('phoneGrid');
+        const coverImg = document.getElementById('phoneCover');
+        const scroller = document.getElementById('phoneGallery');
+        if (!grid || !coverImg || !scroller) return;
+
+        const manifest = await fetchManifest();
+        const pool = (manifest.photos || []).filter(p => p.section === 'Evenimente');
+        if (pool.length < 3) return;
+
+        const coverFile = (manifest.section_covers || {}).Evenimente;
+        const cover = pool.find(p => p.file === coverFile) || pool[0];
+        const small = f => `/assets/${f.replace(/\.webp$/, '_sm.webp')}`;
+        coverImg.src = small(cover.file);
+
+        // Doua coloane, fiecare poza in cea mai scurta — la fel ca galeriile reale
+        const cols = [document.createElement('div'), document.createElement('div')];
+        const heights = [0, 0];
+        cols.forEach(c => { c.className = 'pg-col'; grid.appendChild(c); });
+        pool.filter(p => p !== cover).slice(0, 12).forEach(p => {
+            const ratio = (p.w && p.h) ? p.h / p.w : 1.5;
+            const k = heights[0] <= heights[1] ? 0 : 1;
+            const img = document.createElement('img');
+            img.loading = 'lazy';
+            img.decoding = 'async';
+            img.alt = '';
+            img.src = small(p.file);
+            img.style.aspectRatio = `${p.w || 2} / ${p.h || 3}`;
+            cols[k].appendChild(img);
+            heights[k] += ratio;
+        });
+
+        const reduced = window.matchMedia
+            && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduced || !('IntersectionObserver' in window)) return;
+
+        // Distanta de defilare = cat depaseste galeria ecranul telefonului
+        const setDistance = () => {
+            const screen = scroller.parentElement;
+            const d = Math.max(0, scroller.scrollHeight - screen.clientHeight);
+            scroller.style.setProperty('--pg-dist', `-${d}px`);
+        };
+        new IntersectionObserver((entries) => {
+            entries.forEach(e => {
+                if (e.isIntersecting) setDistance();
+                scroller.classList.toggle('is-running', e.isIntersecting);
+            });
+        }, { threshold: 0.2 }).observe(scroller.parentElement);
+        window.addEventListener('resize', setDistance, { passive: true });
+    };
+    loadPhoneDemo();
 
     /* 4. Manifest-driven Gallery (sections/tabs) & Lightbox */
     let galleryImages = []; // Store the paths currently shown, for the lightbox

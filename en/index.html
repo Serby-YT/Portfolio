@@ -140,8 +140,7 @@
         })();
     </script>
 
-    <link rel="stylesheet" href="/styles.css?v=83">
-    <link rel="stylesheet" href="/availability.css?v=8">
+    <link rel="stylesheet" href="/styles.css?v=84">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <!-- CSS-ul de fonturi incarcat neblocant: nu opreste primul randare cat
@@ -187,7 +186,7 @@
             </ul>
             <a href="/en/collections.html" class="nav-links-center magnetic" data-i18n="nav.collections">Collections</a>
             <ul class="nav-links-side right">
-                <li><a href="#parcurs" class="magnetic" data-i18n="nav.about">About</a></li>
+                <li><a href="#de-ce-eu" class="magnetic" data-i18n="nav.about">About</a></li>
                 <li><a href="#contact" class="magnetic" data-i18n="nav.contact">Contact</a></li>
             </ul>
         </div>
@@ -242,48 +241,38 @@
         <h1 class="landing-eyebrow rise-in" data-i18n="landing.eyebrow">Anița Șerban — Event Photography · Romania</h1>
         <h2 class="landing-headline rise-in d1" data-i18n="landing.headline">Emotion, caught in time.</h2>
         <p class="landing-bio rise-in d2" data-i18n="landing.bio">I'm not after perfectly arranged smiles — I go for the emotion, the atmosphere, and the details you'll remember for years.</p>
-        <div class="landing-cta-row rise-in d3">
-            <a href="/en/portfolio.html" class="glass-btn magnetic" data-i18n="landing.cta.portfolio">Portfolio</a>
-            <a href="/en/collections.html" class="glass-btn magnetic" data-video-hides data-i18n="landing.cta.collections">Collections</a>
-            <a href="/en/video.html" class="glass-btn magnetic" data-video-entry hidden data-i18n="landing.cta.video">Video</a>
+        <!-- "Ce organizezi?" — fiecare tip de eveniment are pagina lui (doar in
+             romana), deci href ABSOLUT: build_en.js nu il rescrie spre /en/. -->
+        <div class="landing-chooser rise-in d3">
+            <div class="chooser-label" data-i18n="landing.chooser">What are you planning?</div>
+            <div class="landing-cta-row">
+                <a href="/nunta-satu-mare.html" class="glass-btn magnetic" data-i18n="landing.chooser.nunta">Wedding</a>
+                <a href="/majorat-satu-mare.html" class="glass-btn magnetic" data-i18n="landing.chooser.majorat">18th birthday</a>
+                <a href="/botez-satu-mare.html" class="glass-btn magnetic" data-i18n="landing.chooser.botez">Christening</a>
+            </div>
         </div>
 
-        <a href="#contact" class="glass-btn magnetic hero-contact-btn rise-in d3" data-i18n="landing.cta.contact">Contact</a>
+        <!-- Butonul principal: plin (nu de sticla), ca sa iasa in evidenta pe
+             orice fotografie. Desktop: coltul din dreapta jos; telefon: sub alegere. -->
+        <a href="#contact" class="hero-book-btn rise-in d3" data-i18n="landing.cta.book">Book your date</a>
     </header>
 
     <main>
-        <!-- Fotografiile clicabile: fiecare duce in portofoliu, pe categoria ei -->
+        <!-- Lucrari: fotografii SI filme in aceeasi grila (2026-12-10). Placile foto
+             duc in portofoliu pe categoria lor, placile de film in video.html?k=<tip>
+             si ruleaza o bucla muta cat timp sunt pe ecran. Desenate de script.js. -->
         <section class="category-section" id="categorii">
             <div class="category-intro">
-                <div class="section-badge fade-in" data-i18n="categories.badge">Portfolio</div>
+                <div class="section-badge fade-in" data-i18n="categories.badge">Work</div>
                 <h2 class="fade-in delay-1" data-i18n="categories.title">Where would you like to start?</h2>
                 <div class="intro-rule fade-in delay-2" aria-hidden="true"></div>
             </div>
-            <div class="category-grid" id="categoryGrid"></div>
-        </section>
-
-        <!-- Banda catre Colectii: o fasie de coperti, estompate, cu textul
-             asezat deasupra intr-un panou de sticla -->
-        <section class="collections-band">
-            <div class="band-photos" id="bandPhotos" aria-hidden="true"></div>
-            <div class="band-content fade-in">
-                <div class="band-badge" data-i18n="band.badge">Collections</div>
-                <h2 data-i18n="band.title">Places, gathered one by one.</h2>
-                <p data-i18n="band.body">Separate sets of photographs — travels, nature and projects, each with its own gallery.</p>
-                <a href="/en/collections.html" class="glass-btn magnetic" data-i18n="band.cta">View the collections</a>
-            </div>
-        </section>
-
-        <!-- Banda catre Video: acelasi tipar ca banda de Colectii, dar fundalul
-             e o bucla muta din showreel (cu poster ca rezerva). -->
-        <section class="collections-band video-band" data-video-entry hidden>
-            <div class="band-video" id="bandVideo" aria-hidden="true"></div>
-            <div class="band-content fade-in">
-                <div class="band-badge" data-i18n="videoband.badge">Video</div>
-                <h2 data-i18n="videoband.title">And when the frame moves.</h2>
-                <p data-i18n="videoband.body">Event films and personal projects — each with the story, the script and the frames behind it.</p>
-                <a href="/en/video.html" class="glass-btn magnetic" data-i18n="videoband.cta">See the video projects</a>
-            </div>
+            <div class="category-grid work-grid" id="categoryGrid"></div>
+            <nav class="work-links fade-in" aria-label="Toate lucrările">
+                <a href="/en/portfolio.html" data-i18n="work.all.photos">All photos</a>
+                <a href="/en/video.html" data-i18n="work.all.films">All films</a>
+                <a href="/en/collections.html" data-i18n="work.all.collections">Collections</a>
+            </nav>
         </section>
 
         <!-- Cifre -->
@@ -315,6 +304,29 @@
                 <div class="section-badge fade-in" data-i18n="why.badge">Why me</div>
                 <h2 class="block-title fade-in" data-i18n="why.title">What you actually get.</h2>
 
+                <!-- Telefonul cu galeria (2026-12-10): o galerie de proba, desenata din
+                     fotografiile de la Evenimente (script.js, loadPhoneDemo). De
+                     inlocuit cu o galerie reala de client, cu acordul lui. -->
+                <div class="why-split">
+                <figure class="phone-demo fade-in">
+                    <div class="phone-frame" aria-hidden="true">
+                        <div class="phone-screen">
+                            <div class="phone-scroll" id="phoneGallery">
+                                <div class="pg-cover">
+                                    <img id="phoneCover" alt="" loading="lazy" decoding="async">
+                                    <div class="pg-cover-text">
+                                        <div class="pg-title" data-i18n="phone.title">Your gallery</div>
+                                        <div class="pg-sub" data-i18n="phone.sub">Edited photos · ready to share</div>
+                                    </div>
+                                </div>
+                                <div class="pg-grid" id="phoneGrid"></div>
+                            </div>
+                            <div class="pg-bar"><span data-i18n="phone.download">Download all</span></div>
+                        </div>
+                    </div>
+                    <figcaption class="phone-caption" data-i18n="phone.caption">This is the gallery you get: on your phone, with the whole event.</figcaption>
+                </figure>
+
                 <div class="why-grid">
                     <div class="why-card fade-in">
                         <div class="why-index">01</div>
@@ -332,40 +344,6 @@
                         <p data-i18n="why.3.body">Over 100 events — birthdays, weddings, christenings and concerts. I know where to stand, when to press the shutter, and how to stay out of your moment.</p>
                     </div>
                 </div>
-                <!-- Link spre pagina de majorate (2026-09-27) — pagina e doar in romana,
-                     deci href absolut: build_en.js nu il rescrie spre /en/. -->
-                <p class="fade-in" style="text-align:center;margin-top:5rem">
-                    <a href="/majorat-satu-mare.html" class="glass-btn magnetic" data-i18n="why.majorat">Planning an 18th birthday in Satu Mare? See the films and prices (in Romanian) →</a>
-                </p>
-            </div>
-        </section>
-
-        <!-- Parcursul meu -->
-        <section id="parcurs" class="timeline-section">
-            <div class="section-badge fade-in" data-i18n="timeline.badge">My journey</div>
-            <h2 class="block-title fade-in" data-i18n="timeline.title">How I got here.</h2>
-
-            <div class="timeline">
-                <div class="timeline-item fade-in">
-                    <div class="timeline-year" data-i18n="timeline.1.year">2024</div>
-                    <div class="timeline-body">
-                        <h3 data-i18n="timeline.1.head">The first shutter</h3>
-                        <p data-i18n="timeline.1.body">I picked up photography as a hobby — learning light, composition, and the patience to wait for the right frame instead of forcing it.</p>
-                    </div>
-                </div>
-                <div class="timeline-item fade-in">
-                    <div class="timeline-year" data-i18n="timeline.2.year">January 2026</div>
-                    <div class="timeline-body">
-                        <h3 data-i18n="timeline.2.head">The first event</h3>
-                        <p data-i18n="timeline.2.body">A friend asked me to shoot my first event. That was the moment the hobby became something else — I have not stopped since.</p>
-                    </div>
-                </div>
-                <div class="timeline-item fade-in">
-                    <div class="timeline-year" data-i18n="timeline.3.year">Today</div>
-                    <div class="timeline-body">
-                        <h3 data-i18n="timeline.3.head">Almost every weekend</h3>
-                        <p data-i18n="timeline.3.body">Birthdays, weddings, christenings, concerts. Every event has sharpened my style and technique, and now I deliver a complete gallery, fast, that tells the story of your day.</p>
-                    </div>
                 </div>
             </div>
         </section>
@@ -438,7 +416,7 @@
                             class="star on">&#9733;</span><span class="star on">&#9733;</span><span
                             class="star on">&#9733;</span>
                     </div>
-                    <p data-i18n="testimonials.4.text">“I booked her on a recommendation and didn’t regret it for a second. Discreet during the ceremony, but didn’t miss a single important moment.”</p>
+                    <p data-i18n="testimonials.4.text">“I booked him on a recommendation and didn’t regret it for a second. Discreet during the ceremony, but didn’t miss a single important moment.”</p>
                     <footer>
                         <span class="testimonial-initials">MG</span>
                         <span class="testimonial-meta">
@@ -485,11 +463,6 @@
         </section>
 
         <!-- Contact -->
-        <!-- Verificator de disponibilitate. Continutul e randat de availability.js;
-             sectiunea goala e doar punctul de montare, deci pagina nu se strica
-             daca scriptul lipseste. -->
-        <section id="availability" aria-labelledby="availability-title"></section>
-
         <section id="contact" class="contact-section">
             <div class="contact-content fade-in">
                 <h2 class="massive-text" data-i18n="contact.title">Contact</h2>
@@ -554,9 +527,8 @@
         </div>
     </div>
 
-    <script src="/i18n.js?v=32" defer></script>
-    <script src="/availability.js?v=7" defer></script>
-    <script src="/script.js?v=57" defer></script>
+    <script src="/i18n.js?v=33" defer></script>
+    <script src="/script.js?v=58" defer></script>
 </body>
 
 </html>
