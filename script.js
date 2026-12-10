@@ -6,8 +6,8 @@
    availability.js citeste tot de aici. */
 window.SITE_CONTACT = {
     instagram: 'serby.photo',
-    whatsapp: '',
-    phone: '',
+    whatsapp: '40763630193',
+    phone: '+40 763 630 193',
     email: 'contact@serban-photo.com'
 };
 
