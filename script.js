@@ -4,6 +4,13 @@
    paginile, de indata ce se completeaza aici (format international, fara +
    si spatii la whatsapp: '407xxxxxxxx'; telefon: '+40 7xx xxx xxx').
    availability.js citeste tot de aici. */
+/* (2026-12-11) Fotografiile din hero pe telefon: „300px" ii spune browserului
+   sa aleaga varianta de 1000px (~65 KB) in loc de originalul de 2000px
+   (~250 KB) chiar si pe ecranele foarte clare — slideshow-ul schimba poza la
+   fiecare 6 secunde. Pe calculator ramane 100vw (originalul). La fel in
+   index.html, pe primul cadru. */
+const HERO_SIZES = '(max-width: 600px) 300px, 100vw';
+
 window.SITE_CONTACT = {
     instagram: 'serby.photo',
     whatsapp: '40763630193',
@@ -500,7 +507,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 img.src = wantsFirst.src;
                 if (wantsFirst.hasSmall) {
                     img.srcset = `${wantsFirst.src.replace(/\.webp$/, '_sm.webp')} 1000w, ${wantsFirst.src} 2000w`;
-                    img.sizes = '100vw';
+                    img.sizes = HERO_SIZES;
                 } else {
                     img.removeAttribute('srcset');
                     img.removeAttribute('sizes');
@@ -528,7 +535,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 // Varianta redusa pe mobil — la fel ca la placile de categorie,
                 // ca fotografia din hero (LCP) sa nu descarce inutil originalul.
                 img.srcset = `${file.src.replace(/\.webp$/, '_sm.webp')} 1000w, ${file.src} 2000w`;
-                img.sizes = '100vw';
+                img.sizes = HERO_SIZES;
             } else {
                 img.removeAttribute('srcset');
                 img.removeAttribute('sizes');
