@@ -3683,3 +3683,85 @@ button:disabled {
 [hidden] {
     display: none !important;
 }
+
+/* ==========================================================================
+   Hero pe telefon — aerisit (2026-12-11, cererea lui Serban: „prea aglomerat").
+   Ramane: titlul, butonul plin „Rezervă-ți data" si o singura linie discreta
+   Nuntă · Majorat · Botez. Dispar: randul de sus (h1 ramane pentru Google si
+   cititoarele de ecran, doar ascuns vizual), paragraful si eticheta
+   „Ce organizezi?". Fotografia ocupa restul ecranului.
+   ========================================================================== */
+@media (max-width: 600px) {
+    .landing-hero {
+        padding: 7rem 6% calc(2.6rem + env(safe-area-inset-bottom));
+    }
+    .landing-hero .hero-scrim {
+        background:
+            radial-gradient(ellipse at center 40%, rgba(8, 9, 10, 0.30) 0%, rgba(8, 9, 10, 0.10) 55%, rgba(8, 9, 10, 0.28) 100%),
+            linear-gradient(to top, rgba(8, 9, 10, 0.78) 0%, rgba(8, 9, 10, 0.35) 32%, transparent 55%);
+    }
+    .landing-hero .landing-eyebrow {
+        position: absolute;
+        width: 1px; height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        clip-path: inset(50%);
+        white-space: nowrap;
+        margin: 0;
+    }
+    .landing-hero .landing-bio,
+    .landing-hero .chooser-label { display: none; }
+
+    .landing-hero .landing-headline {
+        order: 1;
+        font-size: clamp(2.3rem, 11vw, 3rem);
+        line-height: 1.05;
+        margin-bottom: 0;
+    }
+    .landing-hero .hero-book-btn {
+        order: 2;
+        margin-top: 1.8rem;
+        padding: 1.05rem 1.6rem;
+        font-size: 0.74rem;
+    }
+    .landing-hero .landing-chooser {
+        order: 3;
+        width: 100%;
+        margin-top: 0.9rem;
+    }
+    .landing-hero .landing-chooser .landing-cta-row {
+        justify-content: center;
+        align-items: center;
+        gap: 0;
+    }
+    .landing-hero .landing-chooser .glass-btn {
+        flex: none;
+        min-height: 44px;
+        padding: 0.6rem 0.9rem;
+        background: none;
+        border: 0;
+        box-shadow: none;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        color: var(--on-image-dim);
+        font-size: 0.66rem;
+        letter-spacing: 3px;
+    }
+    /* fara luciul de sticla; punctul dintre linkuri foloseste ::before */
+    .landing-hero .landing-chooser .glass-btn { overflow: visible; }
+    .landing-hero .landing-chooser .glass-btn::after,
+    .landing-hero .landing-chooser .glass-btn:first-child::before { display: none; }
+    .landing-hero .landing-chooser .glass-btn + .glass-btn::before {
+        content: "·";
+        inset: auto;
+        left: -0.12rem;
+        top: 50%;
+        z-index: 0;
+        background: none;
+        opacity: 1;
+        transform: translateY(-50%);
+        transition: none;
+        color: var(--on-image-dim);
+        letter-spacing: 0;
+    }
+}
