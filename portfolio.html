@@ -72,7 +72,11 @@
         })();
     </script>
 
-    <link rel="stylesheet" href="/styles.css?v=90">
+    <!-- (2026-12-11) Pagina nu se deseneaza pana nu e citit titlul de mai jos, ca
+         antetul provizoriu (scriptul de langa #categoryLead) sa fie deja acolo
+         cand browserul face trecerea cu fotografia care creste. -->
+    <link rel="expect" href="#portfolioHead" blocking="render">
+    <link rel="stylesheet" href="/styles.css?v=91">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <!-- CSS-ul de fonturi incarcat neblocant: nu opreste primul randare cat
@@ -153,8 +157,39 @@
                  bara de navigatie. Se umple din script.js cand e aleasa o categorie;
                  la 'Toate' ramane gol si atunci se vede titlul de mai jos. -->
             <div id="categoryLead"></div>
+            <!-- (2026-12-11) Venind din placa de pe prima pagina: punem imediat
+                 coperta (deja descarcata acolo), ca browserul sa o poata mari din
+                 placa pana aici. script.js o inlocuieste apoi cu antetul complet. -->
+            <script>
+                (function () {
+                    try {
+                        var d = JSON.parse(sessionStorage.getItem('vtLead') || 'null');
+                        sessionStorage.removeItem('vtLead');
+                        var cat = new URLSearchParams(location.search).get('cat');
+                        if (!d || d.cat !== cat || Date.now() - d.t > 10000) return;
+                        var src = new URL(d.src, location.href);
+                        if (src.origin !== location.origin || src.pathname.indexOf('/assets/') !== 0) return;
+                        var lead = document.createElement('div');
+                        lead.className = 'category-lead vt-ghost';
+                        var img = document.createElement('img');
+                        img.className = 'category-lead-img vt-ghost-img';
+                        img.alt = '';
+                        img.decoding = 'sync'; // e deja descarcata: desenata din prima, nu un cadru negru
+                        img.src = src.href;
+                        img.style.viewTransitionName = 'lead-photo';
+                        lead.appendChild(img);
+                        document.getElementById('categoryLead').appendChild(lead);
+                        document.getElementById('portfolioSection').classList.add('has-lead');
+                        document.body.classList.add('over-hero');
+                        addEventListener('pagereveal', function (e) {
+                            var clear = function () { img.style.viewTransitionName = ''; };
+                            if (e.viewTransition) e.viewTransition.finished.then(clear, clear); else clear();
+                        }, { once: true });
+                    } catch (e) { }
+                })();
+            </script>
 
-            <div class="page-head">
+            <div class="page-head" id="portfolioHead">
                 <div class="page-badge rise-in" data-i18n="portfolio.badge">Lucrări selectate</div>
                 <h1 class="rise-in d1" data-i18n="portfolio.title">Portofoliu</h1>
             </div>
@@ -197,7 +232,7 @@
     </div>
 
     <script src="/i18n.js?v=36" defer></script>
-    <script src="/script.js?v=64" defer></script>
+    <script src="/script.js?v=65" defer></script>
 </body>
 
 </html>

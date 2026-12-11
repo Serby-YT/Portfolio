@@ -140,9 +140,27 @@
                 document.documentElement.setAttribute('data-theme', 'dark');
             }
         })();
+        /* (2026-12-11) Inapoi din portofoliu: antetul se strange in placa lui.
+           Merge cand pagina revine din memoria browserului (placile exista deja). */
+        addEventListener('pagereveal', function (e) {
+            try {
+                var cat = sessionStorage.getItem('vtBack');
+                sessionStorage.removeItem('vtBack');
+                if (!e.viewTransition || !cat) return;
+                var tiles = document.querySelectorAll('#categoryGrid a.category-tile');
+                for (var i = 0; i < tiles.length; i++) {
+                    if (new URL(tiles[i].href).searchParams.get('cat') !== cat) continue;
+                    var img = tiles[i].querySelector('img');
+                    img.style.viewTransitionName = 'lead-photo';
+                    var clear = function () { img.style.viewTransitionName = ''; };
+                    e.viewTransition.finished.then(clear, clear);
+                    break;
+                }
+            } catch (err) { }
+        });
     </script>
 
-    <link rel="stylesheet" href="/styles.css?v=90">
+    <link rel="stylesheet" href="/styles.css?v=91">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <!-- CSS-ul de fonturi incarcat neblocant: nu opreste primul randare cat
@@ -569,7 +587,7 @@
     </div>
 
     <script src="/i18n.js?v=36" defer></script>
-    <script src="/script.js?v=64" defer></script>
+    <script src="/script.js?v=65" defer></script>
 </body>
 
 </html>

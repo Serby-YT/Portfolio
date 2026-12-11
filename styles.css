@@ -3926,3 +3926,81 @@ button:disabled {
     }
     .device-pin.is-pinned .phone-caption { font-size: 0.72rem; line-height: 1.35; }
 }
+
+
+/* ==========================================================================
+   Fotografia care "creste" in pagina urmatoare (2026-12-11, ideea 1)
+   Trecere intre pagini facuta de browser (View Transitions intre documente;
+   Chrome 126+, Safari 18.2+; Firefox deschide pagina normal). La clic pe o
+   placa foto de pe prima pagina, coperta ei zboara si se mareste pana devine
+   antetul categoriei din portofoliu; inapoi, antetul se strange in placa.
+   Restul paginii doar se estompeaza. Bara de sus ramane pe loc.
+   ========================================================================== */
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: reduce) {
+    @view-transition { navigation: none; }
+}
+#main-navigation { view-transition-name: site-nav; }
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 0.38s;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+::view-transition-group(lead-photo) {
+    animation-duration: 0.62s;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* placa si antetul au proportii diferite: taiem, nu turtim */
+::view-transition-image-pair(lead-photo) { overflow: hidden; }
+::view-transition-old(lead-photo),
+::view-transition-new(lead-photo) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    animation-duration: 0.62s;
+}
+/* antetul provizoriu pus inainte de prima desenare (portfolio.html) */
+.category-lead.vt-ghost { background: #000; }
+.category-lead .vt-ghost-img { z-index: 0; }
+
+/* ==========================================================================
+   Lumina din hero (2026-12-11, ideea 5): sub fotografia mare, inceputul
+   paginii primeste o stralucire foarte discreta in culoarea fotografiei
+   care se vede acum. script.js masoara culoarea fiecarui cadru si pune
+   --hero-tint; trecerea dureaza cat crossfade-ul fotografiilor.
+   ========================================================================== */
+@property --hero-tint {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: rgb(46, 56, 45);
+}
+:root { transition: --hero-tint 1.8s cubic-bezier(0.4, 0, 0.2, 1); }
+#categorii { position: relative; isolation: isolate; }
+#categorii::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: min(70vh, 640px);
+    z-index: -1;
+    pointer-events: none;
+    /* porneste de la zero chiar sub hero (fara margine taiata) si creste putin mai jos */
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 38%);
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 38%);
+    background:
+        radial-gradient(ellipse 70% 100% at 50% 0%,
+            color-mix(in srgb, var(--hero-tint) 36%, transparent) 0%,
+            color-mix(in srgb, var(--hero-tint) 12%, transparent) 45%,
+            transparent 75%);
+}
+[data-theme="light"] #categorii::before {
+    background:
+        radial-gradient(ellipse 70% 100% at 50% 0%,
+            color-mix(in srgb, var(--hero-tint) 20%, transparent) 0%,
+            color-mix(in srgb, var(--hero-tint) 6%, transparent) 45%,
+            transparent 75%);
+}
+@media (prefers-reduced-motion: reduce) {
+    :root { transition: none; }
+}

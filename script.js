@@ -560,6 +560,58 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         };
 
+        /* (2026-12-11) Lumina din hero: culoarea fotografiei vizibile, masurata
+           pe o miniatura de 12x12 (pixelii foarte inchisi/deschisi conteaza
+           putin), adusa la o luminozitate egala ca stralucirea sa fie la fel de
+           discreta pe orice cadru. styles.css o foloseste sub hero (#categorii). */
+        const tintCache = new Map();
+        const tintOf = (img) => {
+            const key = img.currentSrc || img.src;
+            if (tintCache.has(key)) return tintCache.get(key);
+            let out = null;
+            try {
+                const N = 12;
+                const c = document.createElement('canvas');
+                c.width = c.height = N;
+                const ctx = c.getContext('2d', { willReadFrequently: true });
+                ctx.drawImage(img, 0, 0, N, N);
+                const d = ctx.getImageData(0, 0, N, N).data;
+                let r = 0, g = 0, b = 0, w = 0;
+                for (let i = 0; i < d.length; i += 4) {
+                    const R = d[i], G = d[i + 1], B = d[i + 2];
+                    const mx = Math.max(R, G, B), mn = Math.min(R, G, B);
+                    const l = (mx + mn) / 2;
+                    const wt = 0.1 + ((mx - mn) / 255) * (l > 25 && l < 235 ? 1 : 0.15);
+                    r += R * wt; g += G * wt; b += B * wt; w += wt;
+                }
+                r /= w * 255; g /= w * 255; b /= w * 255;
+                const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+                let h = 0;
+                const dlt = mx - mn;
+                if (dlt) {
+                    if (mx === r) h = ((g - b) / dlt) % 6;
+                    else if (mx === g) h = (b - r) / dlt + 2;
+                    else h = (r - g) / dlt + 4;
+                    h = Math.round(h * 60 + 360) % 360;
+                }
+                const l0 = (mx + mn) / 2;
+                const s0 = dlt ? dlt / (1 - Math.abs(2 * l0 - 1)) : 0;
+                const sat = Math.round(Math.min(0.7, Math.max(0.18, s0 * 1.25)) * 100);
+                out = `hsl(${h} ${sat}% 52%)`;
+            } catch (e) { out = null; }
+            tintCache.set(key, out);
+            return out;
+        };
+        const setTint = (img) => {
+            const apply = () => {
+                const t = img.naturalWidth ? tintOf(img) : null;
+                if (t) document.documentElement.style.setProperty('--hero-tint', t);
+            };
+            if (img.complete && img.naturalWidth) apply();
+            else img.addEventListener('load', apply, { once: true });
+        };
+        if (existingSlide && existingSlide.querySelector('img')) setTint(existingSlide.querySelector('img'));
+
         // Cu reduced-motion activat sau o singura fotografie, nu rotim
         const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (files.length < 2 || reduced) return;
@@ -602,6 +654,7 @@ document.addEventListener('DOMContentLoaded', () => {
             outgoing.classList.add('is-under');
             outgoing.classList.remove('active');
             incoming.classList.add('active');
+            setTint(img);
             cur = 1 - cur;
             shown = nextIdx;
             // Stratul vechi se elibereaza abia cand cel nou a ajuns COMPLET
@@ -901,6 +954,32 @@ document.addEventListener('DOMContentLoaded', () => {
 
         render();
         document.addEventListener('sitelanguagechange', render);
+
+        /* (2026-12-11) Fotografia care creste in pagina urmatoare: la clic pe o
+           placa foto tinem minte coperta (portfolio.html o pune imediat ca antet),
+           iar cand browserul incepe trecerea (pageswap) ii dam numele comun
+           "lead-photo", ca sa o mute si sa o mareasca pana in antet. */
+        grid.addEventListener('click', (e) => {
+            const tile = e.target.closest('a.category-tile');
+            if (!tile || tile.classList.contains('is-film')) return;
+            const cat = new URL(tile.href).searchParams.get('cat');
+            const img = tile.querySelector('img');
+            if (!cat || !img) return;
+            try {
+                sessionStorage.setItem('vtLead', JSON.stringify({ cat, src: img.currentSrc || img.src, t: Date.now() }));
+            } catch (err) { }
+        });
+        window.addEventListener('pageswap', (e) => {
+            if (!e.viewTransition || !e.activation || !e.activation.entry) return;
+            const to = e.activation.entry.url;
+            const tile = [...grid.querySelectorAll('a.category-tile:not(.is-film)')].find(a => a.href === to);
+            const img = tile && tile.querySelector('img');
+            if (!img) return;
+            img.style.viewTransitionName = 'lead-photo';
+            // daca pagina revine din memoria browserului, numele nu trebuie sa ramana
+            const clear = () => { img.style.viewTransitionName = ''; };
+            e.viewTransition.finished.then(clear, clear);
+        });
     };
     loadCategoryTiles();
 
@@ -1152,8 +1231,13 @@ document.addEventListener('DOMContentLoaded', () => {
             if (leadSlot) leadSlot.innerHTML = '';
         };
 
+        // antetul provizoriu pus de portfolio.html inainte de prima desenare
+        let ghost = leadSlot ? leadSlot.querySelector('.vt-ghost') : null;
         const renderLead = () => {
             if (!leadSlot) return;
+            // scos acum, in acelasi pas cu punerea antetului adevarat: nu se vede nimic intre ele
+            const ghostImg = ghost && ghost.querySelector('img');
+            ghost = null;
             dropLead();
 
             const isAll = activeFilter === 'All';
@@ -1189,10 +1273,35 @@ document.addEventListener('DOMContentLoaded', () => {
                 rotate: isAll
             });
 
+            if (ghostImg && !isAll) {
+                /* Venim din placa de pe prima pagina: antetul e deja pe ecran (cel
+                   provizoriu). Fara fade de intrare, iar coperta provizorie ramane
+                   dedesubt pana se incarca cea mare — altfel ar clipi negru. */
+                currentLead.el.classList.add('visible');
+                ghostImg.style.viewTransitionName = '';
+                currentLead.el.insertBefore(ghostImg, currentLead.el.firstChild);
+                leadSlot.appendChild(currentLead.el);
+                setHasLead(true);
+                return;
+            }
             leadSlot.appendChild(currentLead.el);
             setHasLead(true);
             if (window.observer) window.observer.observe(currentLead.el);
         };
+
+        /* Inapoi spre prima pagina: antetul se strange in placa lui (index.html
+           ii da numele placii, daca pagina revine din memoria browserului). */
+        window.addEventListener('pageswap', (e) => {
+            if (!e.viewTransition || !e.activation || !e.activation.entry || activeFilter === 'All') return;
+            const to = new URL(e.activation.entry.url);
+            if (to.origin !== location.origin || !/^\/(en\/)?(index\.html)?$/.test(to.pathname)) return;
+            const img = leadSlot && leadSlot.querySelector('.category-lead-img:not(.vt-ghost-img)');
+            if (!img) return;
+            img.style.viewTransitionName = 'lead-photo';
+            try { sessionStorage.setItem('vtBack', activeFilter); } catch (err) { }
+            const clear = () => { img.style.viewTransitionName = ''; };
+            e.viewTransition.finished.then(clear, clear);
+        });
 
         let lastCount = 0;
         let resizeTimer = null;
