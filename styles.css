@@ -100,6 +100,7 @@ html {
     font-family: var(--font-body);
     font-weight: 300;
     overflow-x: hidden;
+    overflow-x: clip; /* clip: nu strica position: sticky (galeriile fixate) */
     font-size: 20px; /* Scales whole document layout dynamically */
 }
 
@@ -111,6 +112,7 @@ body {
     background-attachment: fixed;
     min-height: 100vh;
     overflow-x: hidden;
+    overflow-x: clip; /* clip: nu strica position: sticky (galeriile fixate) */
     width: 100vw;
     position: relative;
     max-width: 100%;
@@ -1440,6 +1442,9 @@ footer {
     padding: 12rem 5%;
     position: relative;
     overflow: hidden;
+    /* clip (nu hidden): taie la fel, dar NU face din sectiune un container de
+       derulare — altfel galeriile fixate (position: sticky) nu s-ar mai opri */
+    overflow: clip;
 }
 
 .why-inner {
@@ -3867,4 +3872,57 @@ button:disabled {
     [data-theme="light"] #main-navigation::after {
         background: linear-gradient(to bottom, rgba(246, 244, 240, 0.92) 0%, rgba(246, 244, 240, 0.55) 100%);
     }
+}
+
+
+/* ==========================================================================
+   Galeriile fixate (2026-12-11, cererea lui Serban, ca pe site-ul de printare
+   3D): cand ajungi la mockupuri pagina se OPRESTE, iar derularea misca doar
+   galeriile din ecrane; cand ajung la capat, pagina merge mai departe.
+   Un bloc inalt (.device-pin, inaltimea pusa din script.js) cu un ecran fix
+   in el (.device-sticky). Fara JS / reduced-motion: ramane asezarea normala.
+   ========================================================================== */
+.device-pin.is-pinned .device-sticky {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-top: 4.5rem; /* bara de sus */
+}
+.device-pin.is-pinned .device-demo {
+    --H: min(calc(100svh - 12.5rem), 680px);   /* inaltimea telefonului */
+    grid-template-columns: auto auto;
+    justify-content: center;
+    align-items: center;
+    margin: 0 auto;
+    width: 100%;
+}
+.device-pin.is-pinned .phone-frame {
+    height: var(--H);
+    width: auto;
+    max-width: none;
+}
+.device-pin.is-pinned .browser-frame {
+    width: min(calc((var(--H) * 0.84 - 38px) * 1.6), calc(100vw - var(--H) * 9 / 19 - 9rem));
+}
+.device-pin.is-pinned .phone-caption { margin-top: 0; }
+
+@media (max-width: 900px) {
+    .device-pin.is-pinned .device-sticky { padding-top: 4.2rem; }
+    .device-pin.is-pinned .device-demo {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        gap: 1rem;
+        --H: calc((100svh - 4.2rem - 3.6rem) * 0.52);
+    }
+    .device-pin.is-pinned .phone-frame { border-radius: 30px; padding: 7px; }
+    .device-pin.is-pinned .phone-screen { border-radius: 24px; }
+    .device-pin.is-pinned .browser-frame {
+        /* ecranul browserului ia restul inaltimii, fara sa iasa din ecran */
+        width: min(100%, calc(((100svh - 4.2rem - 3.6rem) * 0.48 - 3rem - 28px) * 1.6));
+    }
+    .device-pin.is-pinned .phone-caption { font-size: 0.72rem; line-height: 1.35; }
 }

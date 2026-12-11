@@ -953,39 +953,59 @@ document.addEventListener('DOMContentLoaded', () => {
                 && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             if (reduced) return;
 
-            // Defilarea legata de pagina: 0 cand sectiunea intra pe ecran jos,
-            // 1 cand iese sus. Primul si ultimul 15% stau pe loc (coperta la
-            // inceput, sfarsitul galeriei la final).
+            /* Galeriile fixate (2026-12-11): blocul #devicePin devine inalt cat
+               ecranul + drumul galeriilor; in el, mockupurile stau fixe (sticky)
+               si derularea paginii misca doar galeriile. 1 px derulat = ~1 px de
+               galerie, plus o mica pauza la inceput (coperta) si la sfarsit. */
+            const pin = document.getElementById('devicePin');
             const scrollers = [...demo.querySelectorAll('.demo-scroll')];
+            if (!pin || !scrollers.length) return;
+            pin.classList.add('is-pinned');
+
             let dists = [];
+            let pinTop = 0;
+            let range = 1;
+            const HOLD = 0.1; // 10% pauza la inceput si 10% la sfarsit
             const measure = () => {
+                pin.style.height = '';
                 dists = scrollers.map(sc => Math.max(0, sc.scrollHeight - sc.parentElement.clientHeight));
+                const travel = Math.max(...dists, window.innerHeight * 0.6);
+                const vh = pin.querySelector('.device-sticky').offsetHeight || window.innerHeight;
+                pin.style.height = `${Math.round(vh + travel / (1 - 2 * HOLD))}px`;
+                pinTop = pin.getBoundingClientRect().top + window.scrollY;
+                range = Math.max(1, pin.offsetHeight - vh);
             };
             let frame = 0;
             const update = () => {
                 frame = 0;
-                const r = demo.getBoundingClientRect();
-                const vh = window.innerHeight;
-                const raw = (vh - r.top) / (vh + r.height);
-                const t = Math.min(1, Math.max(0, (raw - 0.15) / 0.7));
+                const p = Math.min(1, Math.max(0, (window.scrollY - pinTop) / range));
+                const t = Math.min(1, Math.max(0, (p - HOLD) / (1 - 2 * HOLD)));
                 scrollers.forEach((sc, i) => {
                     sc.style.transform = `translate3d(0, ${-(t * (dists[i] || 0)).toFixed(1)}px, 0)`;
                 });
             };
             const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
+            // (pozele au aspect-ratio pus dinainte, deci inaltimile se stiu fara
+            // sa astepte incarcarea — nu remasuram la fiecare poza)
+            measure();
+            update();
             let listening = false;
             new IntersectionObserver(entries => {
                 const on = entries.some(e => e.isIntersecting);
-                if (on && !listening) {
-                    measure();
-                    update();
-                    window.addEventListener('scroll', onScroll, { passive: true });
-                } else if (!on && listening) {
-                    window.removeEventListener('scroll', onScroll);
-                }
+                if (on && !listening) window.addEventListener('scroll', onScroll, { passive: true });
+                else if (!on && listening) window.removeEventListener('scroll', onScroll);
+                if (on) update();
                 listening = on;
-            }).observe(demo);
-            window.addEventListener('resize', () => { measure(); update(); }, { passive: true });
+            }).observe(pin);
+            // bara browserului de pe telefon schimba inaltimea la derulare —
+            // remasuram doar cand se schimba LATIMEA (rotire, fereastra noua)
+            let lastW = window.innerWidth;
+            window.addEventListener('resize', () => {
+                if (window.innerWidth === lastW) return;
+                lastW = window.innerWidth;
+                measure();
+                update();
+            }, { passive: true });
         };
 
         if (!('IntersectionObserver' in window)) { build(); return; }
