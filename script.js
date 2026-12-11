@@ -864,6 +864,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 return {
                     href: `video.html?k=${encodeURIComponent(kind)}`,
                     cover: `/assets/${lead.cover}`,
+                    // (2026-12-11) varianta mica a copertii exista pentru fiecare film —
+                    // pe telefon coperta mare (pana la 300 KB) era degeaba
+                    srcset: /\.webp$/.test(lead.cover)
+                        ? `/assets/${lead.cover.replace(/\.webp$/, '_sm.webp')} 1000w, /assets/${lead.cover} 2000w`
+                        : null,
                     loop: lead.loop ? `/assets/${lead.loop}` : null,
                     label: window.SiteI18n ? window.SiteI18n.dataName(kind) : kind,
                     countText: `${inKind.length} ${word}`,
@@ -879,7 +884,9 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             ordered.forEach((t, i) => {
-                const tile = makeTile({ ...t, eager: i < 3, delay: ['', 'delay-1', 'delay-2'][i % 3] });
+                // (2026-12-11) niciuna eager: heroul umple tot primul ecran, deci
+                // placile se incarca abia cand te apropii de ele
+                const tile = makeTile({ ...t, eager: false, delay: ['', 'delay-1', 'delay-2'][i % 3] });
                 grid.appendChild(tile);
                 if (window.observer) window.observer.observe(tile);
             });
@@ -890,61 +897,100 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     loadCategoryTiles();
 
-    /* 3e. Telefonul din "De ce eu" (2026-12-10): o galerie de proba, din
-       fotografiile sectiunii Evenimente, care defileaza incet in sus si inapoi.
-       E doar o ilustratie (aria-hidden) — pana cand Serban alege o galerie
-       reala de client, cu acordul acestuia. */
-    const loadPhoneDemo = async () => {
-        const grid = document.getElementById('phoneGrid');
-        const coverImg = document.getElementById('phoneCover');
-        const scroller = document.getElementById('phoneGallery');
-        if (!grid || !coverImg || !scroller) return;
+    /* 3e. Galeria de proba din "De ce eu" — pe telefon SI pe calculator
+       (2026-12-11). Aceleasi fotografii de la Evenimente in ambele ecrane;
+       continutul defileaza ODATA CU PAGINA (cat ai derulat prin sectiune),
+       nu dupa un ceas. Pozele se pun abia cand sectiunea se apropie de ecran,
+       ca sa nu incarce prima pagina. E doar o ilustratie (aria-hidden) — pana
+       cand Serban alege o galerie reala de client, cu acordul acestuia. */
+    const loadDeviceDemo = async () => {
+        const demo = document.getElementById('deviceDemo');
+        if (!demo) return;
 
-        const manifest = await fetchManifest();
-        const pool = (manifest.photos || []).filter(p => p.section === 'Evenimente');
-        if (pool.length < 3) return;
+        const build = async () => {
+            const manifest = await fetchManifest();
+            const pool = (manifest.photos || []).filter(p => p.section === 'Evenimente');
+            if (pool.length < 3) return;
+            const coverFile = (manifest.section_covers || {}).Evenimente;
+            const cover = pool.find(p => p.file === coverFile) || pool[0];
+            const small = f => `/assets/${f.replace(/\.webp$/, '_sm.webp')}`;
+            const pics = pool.filter(p => p !== cover).slice(0, 12);
 
-        const coverFile = (manifest.section_covers || {}).Evenimente;
-        const cover = pool.find(p => p.file === coverFile) || pool[0];
-        const small = f => `/assets/${f.replace(/\.webp$/, '_sm.webp')}`;
-        coverImg.src = small(cover.file);
+            demo.querySelectorAll('.demo-cover').forEach(img => { img.src = small(cover.file); });
 
-        // Doua coloane, fiecare poza in cea mai scurta — la fel ca galeriile reale
-        const cols = [document.createElement('div'), document.createElement('div')];
-        const heights = [0, 0];
-        cols.forEach(c => { c.className = 'pg-col'; grid.appendChild(c); });
-        pool.filter(p => p !== cover).slice(0, 12).forEach(p => {
-            const ratio = (p.w && p.h) ? p.h / p.w : 1.5;
-            const k = heights[0] <= heights[1] ? 0 : 1;
-            const img = document.createElement('img');
-            img.loading = 'lazy';
-            img.decoding = 'async';
-            img.alt = '';
-            img.src = small(p.file);
-            img.style.aspectRatio = `${p.w || 2} / ${p.h || 3}`;
-            cols[k].appendChild(img);
-            heights[k] += ratio;
-        });
-
-        const reduced = window.matchMedia
-            && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (reduced || !('IntersectionObserver' in window)) return;
-
-        // Distanta de defilare = cat depaseste galeria ecranul telefonului
-        const setDistance = () => {
-            const screen = scroller.parentElement;
-            const d = Math.max(0, scroller.scrollHeight - screen.clientHeight);
-            scroller.style.setProperty('--pg-dist', `-${d}px`);
-        };
-        new IntersectionObserver((entries) => {
-            entries.forEach(e => {
-                if (e.isIntersecting) setDistance();
-                scroller.classList.toggle('is-running', e.isIntersecting);
+            // Coloane, fiecare poza in cea mai scurta — la fel ca galeriile reale
+            demo.querySelectorAll('.demo-grid').forEach(grid => {
+                const n = Number(grid.dataset.cols) || 2;
+                const cols = [];
+                const heights = [];
+                for (let i = 0; i < n; i++) {
+                    const c = document.createElement('div');
+                    c.className = 'pg-col';
+                    grid.appendChild(c);
+                    cols.push(c);
+                    heights.push(0);
+                }
+                pics.forEach(p => {
+                    const k = heights.indexOf(Math.min(...heights));
+                    const img = document.createElement('img');
+                    img.decoding = 'async';
+                    img.alt = '';
+                    img.src = small(p.file);
+                    img.style.aspectRatio = `${p.w || 2} / ${p.h || 3}`;
+                    cols[k].appendChild(img);
+                    heights[k] += (p.w && p.h) ? p.h / p.w : 1.5;
+                });
             });
-        }, { threshold: 0.2 }).observe(scroller.parentElement);
-        window.addEventListener('resize', setDistance, { passive: true });
+
+            const reduced = window.matchMedia
+                && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (reduced) return;
+
+            // Defilarea legata de pagina: 0 cand sectiunea intra pe ecran jos,
+            // 1 cand iese sus. Primul si ultimul 15% stau pe loc (coperta la
+            // inceput, sfarsitul galeriei la final).
+            const scrollers = [...demo.querySelectorAll('.demo-scroll')];
+            let dists = [];
+            const measure = () => {
+                dists = scrollers.map(sc => Math.max(0, sc.scrollHeight - sc.parentElement.clientHeight));
+            };
+            let frame = 0;
+            const update = () => {
+                frame = 0;
+                const r = demo.getBoundingClientRect();
+                const vh = window.innerHeight;
+                const raw = (vh - r.top) / (vh + r.height);
+                const t = Math.min(1, Math.max(0, (raw - 0.15) / 0.7));
+                scrollers.forEach((sc, i) => {
+                    sc.style.transform = `translate3d(0, ${-(t * (dists[i] || 0)).toFixed(1)}px, 0)`;
+                });
+            };
+            const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
+            let listening = false;
+            new IntersectionObserver(entries => {
+                const on = entries.some(e => e.isIntersecting);
+                if (on && !listening) {
+                    measure();
+                    update();
+                    window.addEventListener('scroll', onScroll, { passive: true });
+                } else if (!on && listening) {
+                    window.removeEventListener('scroll', onScroll);
+                }
+                listening = on;
+            }).observe(demo);
+            window.addEventListener('resize', () => { measure(); update(); }, { passive: true });
+        };
+
+        if (!('IntersectionObserver' in window)) { build(); return; }
+        const near = new IntersectionObserver(entries => {
+            if (entries.some(e => e.isIntersecting)) {
+                near.disconnect();
+                build();
+            }
+        }, { rootMargin: '900px 0px' });
+        near.observe(demo);
     };
-    loadPhoneDemo();
+    loadDeviceDemo();
 
     /* 3f. WhatsApp / telefon in sectiunea de contact — doar daca sunt completate */
     // Iconite (2026-12-10): WhatsApp in verdele lui (ca Instagram, colorat),

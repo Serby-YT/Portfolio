@@ -142,7 +142,7 @@
         })();
     </script>
 
-    <link rel="stylesheet" href="/styles.css?v=88">
+    <link rel="stylesheet" href="/styles.css?v=89">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <!-- CSS-ul de fonturi incarcat neblocant: nu opreste primul randare cat
@@ -306,27 +306,47 @@
                 <div class="section-badge fade-in" data-i18n="why.badge">Why me</div>
                 <h2 class="block-title fade-in" data-i18n="why.title">What you actually get.</h2>
 
-                <!-- Telefonul cu galeria (2026-12-10): o galerie de proba, desenata din
-                     fotografiile de la Evenimente (script.js, loadPhoneDemo). De
-                     inlocuit cu o galerie reala de client, cu acordul lui. -->
-                <div class="why-split">
-                <figure class="phone-demo fade-in">
+                <!-- Galeria pe telefon SI pe calculator (2026-12-11): o galerie de proba din
+                     fotografiile de la Evenimente (script.js, loadDeviceDemo). Continutul din
+                     ambele ecrane defileaza odata cu pagina. Desktop: alaturate; telefon:
+                     intai telefonul, apoi calculatorul. De inlocuit cu o galerie reala de
+                     client, cu acordul lui. -->
+                <figure class="device-demo fade-in" id="deviceDemo">
                     <div class="phone-frame" aria-hidden="true">
                         <div class="phone-screen">
-                            <div class="phone-scroll" id="phoneGallery">
+                            <div class="phone-scroll demo-scroll" id="phoneGallery">
                                 <div class="pg-cover">
-                                    <img id="phoneCover" alt="" loading="lazy" decoding="async">
+                                    <img class="demo-cover" alt="" decoding="async">
                                     <div class="pg-cover-text">
                                         <div class="pg-title" data-i18n="phone.title">Your gallery</div>
                                         <div class="pg-sub" data-i18n="phone.sub">Edited photos · ready to share</div>
                                     </div>
                                 </div>
-                                <div class="pg-grid" id="phoneGrid"></div>
+                                <div class="pg-grid demo-grid" data-cols="2"></div>
                             </div>
                             <div class="pg-bar"><span data-i18n="phone.download">Download all</span></div>
                         </div>
                     </div>
-                    <figcaption class="phone-caption" data-i18n="phone.caption">This is the gallery you get: on your phone, with the whole event.</figcaption>
+                    <div class="browser-frame" aria-hidden="true">
+                        <div class="browser-bar">
+                            <span class="browser-dots"><i></i><i></i><i></i></span>
+                            <span class="browser-url">galleries.serban-photo.com</span>
+                        </div>
+                        <div class="browser-screen">
+                            <div class="browser-scroll demo-scroll">
+                                <div class="bg-cover">
+                                    <img class="demo-cover" alt="" decoding="async">
+                                    <div class="bg-cover-text">
+                                        <div class="bg-title" data-i18n="phone.title">Your gallery</div>
+                                        <div class="bg-sub" data-i18n="phone.sub">Edited photos · ready to share</div>
+                                    </div>
+                                    <div class="bg-download" data-i18n="phone.download">Download all</div>
+                                </div>
+                                <div class="bg-grid demo-grid" data-cols="4"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <figcaption class="phone-caption" data-i18n="phone.caption">This is the gallery you get: on your phone and on your computer, with the whole event.</figcaption>
                 </figure>
 
                 <div class="why-grid">
@@ -345,7 +365,6 @@
                         <h3 data-i18n="why.3.head">Real event experience</h3>
                         <p data-i18n="why.3.body">Over 100 events — birthdays, weddings, christenings and concerts. I know where to stand, when to press the shutter, and how to stay out of your moment.</p>
                     </div>
-                </div>
                 </div>
             </div>
         </section>
@@ -545,8 +564,8 @@
         </div>
     </div>
 
-    <script src="/i18n.js?v=35" defer></script>
-    <script src="/script.js?v=61" defer></script>
+    <script src="/i18n.js?v=36" defer></script>
+    <script src="/script.js?v=62" defer></script>
 </body>
 
 </html>

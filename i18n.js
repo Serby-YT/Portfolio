@@ -52,7 +52,7 @@
             'phone.title': 'Galeria ta',
             'phone.sub': 'Fotografii editate · gata de trimis',
             'phone.download': 'Descarcă tot',
-            'phone.caption': 'Așa arată galeria pe care o primești: pe telefon, cu tot evenimentul.',
+            'phone.caption': 'Așa arată galeria pe care o primești: pe telefon și pe calculator, cu tot evenimentul.',
 
             'categories.badge': 'Lucrări',
             'categories.title': 'De unde vrei să începi?',
@@ -247,7 +247,7 @@
             'phone.title': 'Your gallery',
             'phone.sub': 'Edited photos · ready to share',
             'phone.download': 'Download all',
-            'phone.caption': 'This is the gallery you get: on your phone, with the whole event.',
+            'phone.caption': 'This is the gallery you get: on your phone and on your computer, with the whole event.',
 
             'categories.badge': 'Work',
             'categories.title': 'Where would you like to start?',
