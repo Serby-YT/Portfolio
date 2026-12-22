@@ -118,6 +118,13 @@ body {
     max-width: 100%;
 }
 
+/* Galeriile, colectiile si filmele se deseneaza din manifest, deci la inceput
+   main e gol: subsolul statea pe ecran si era impins jos cand aparea continutul
+   (CLS 0,28-0,43). Asa porneste mereu de sub primul ecran. */
+main {
+    min-height: 100vh;
+}
+
 /* Cursorul personalizat (punct + cerc) a fost scos la cererea utilizatorului —
    folosim cursorul normal al sistemului. */
 
@@ -511,10 +518,12 @@ body.over-hero #main-navigation:not(.scrolled) .theme-toggle svg {
     color: var(--color-text-primary);
 }
 
+/* Verde putin mai inchis decat accentul si text deschis in ambele teme:
+   contrast 5:1 (cu accentul temei era 3,7 pe inchis si 3,1 pe deschis). */
 .portfolio-tab.active {
-    background: var(--color-accent-light);
-    border-color: var(--color-accent-light);
-    color: var(--color-text-primary);
+    background: #5d6a5a;
+    border-color: #5d6a5a;
+    color: var(--on-image);
 }
 
 /* ==========================================================================
@@ -1229,12 +1238,10 @@ footer {
     letter-spacing: 1.5px;
     text-transform: uppercase;
     color: var(--color-text-secondary);
-    opacity: 0.7;
-    transition: opacity 0.4s var(--ease-out-expo), color 0.4s var(--ease-out-expo);
+    transition: color 0.4s var(--ease-out-expo);
 }
 
 .footer-legal-link:hover {
-    opacity: 1;
     color: var(--color-text-primary);
 }
 
@@ -3022,6 +3029,8 @@ button:disabled {
    ========================================================================== */
 
 /* ---- Reel-ul din capul paginii ---- */
+.is-project #videoIndexView { display: none; }
+
 .reel-stage {
     position: relative;
     height: 82vh;

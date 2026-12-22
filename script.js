@@ -1526,7 +1526,13 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     if (lightbox && lightboxImg) {
+        /* Pagina se poate mari acum cu doua degete. Un pinch, sau plimbarea prin
+           fotografia marita, nu trebuie sa schimbe fotografia. */
+        const isZooming = (e) => e.touches.length > 1
+            || (window.visualViewport && window.visualViewport.scale > 1.05);
+
         lightbox.addEventListener('touchstart', (e) => {
+            if (isZooming(e)) { resetDrag(); return; }
             dragStartX = e.changedTouches[0].clientX;
             dragStartY = e.changedTouches[0].clientY;
             dragStartTime = e.timeStamp;
@@ -1537,6 +1543,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         lightbox.addEventListener('touchmove', (e) => {
             if (!dragging) return;
+            if (isZooming(e)) { resetDrag(); return; }
             const dx = e.changedTouches[0].clientX - dragStartX;
             const dy = e.changedTouches[0].clientY - dragStartY;
 

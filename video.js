@@ -128,17 +128,26 @@ document.addEventListener('DOMContentLoaded', async () => {
         const stage = document.getElementById('reelStage');
         const video = document.getElementById('reelVideo');
         const soundBtn = document.getElementById('reelSound');
-        if (!stage || !video || !reel || !reel.file) return;
+        if (!stage || !video) return;
+        if (!reel || !reel.file) { stage.hidden = true; return; }
 
         reelReady = true;
-        stage.hidden = false;
         if (reel.poster) video.poster = `/assets/${reel.poster}`;
         video.dataset.src = `/assets/${reel.file}`;
         video.dataset.autoplay = String(!REDUCED_MOTION);
-        lazyVideoSrc.observe(video);
-        playWhenVisible.observe(video);
+        /* Clipul (~5 MB) asteapta sa se termine incarcarea paginii: altfel se bate
+           pe banda cu posterul, care e primul lucru pe care il vede omul. */
+        const startReel = () => {
+            lazyVideoSrc.observe(video);
+            playWhenVisible.observe(video);
+        };
+        if (document.readyState === 'complete') startReel();
+        else window.addEventListener('load', startReel, { once: true });
 
         soundBtn.addEventListener('click', () => {
+            // Apasat inainte sa se termine incarcarea: sursa trebuie pusa acum, in
+            // acelasi gest, altfel iPhone-ul refuza sa porneasca clipul cu sunet.
+            if (!video.src) video.src = video.dataset.src;
             video.muted = !video.muted;
             soundBtn.setAttribute('aria-pressed', String(!video.muted));
             stage.classList.toggle('sound-on', !video.muted);
@@ -202,8 +211,13 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             const img = document.createElement('img');
             img.className = 'video-card-poster';
-            img.src = `/assets/${p.cover}`;
             img.loading = 'lazy';
+            // Fiecare film are si coperta mica (_sm); fara srcset telefonul o tragea pe cea mare.
+            if (/\.webp$/.test(p.cover)) {
+                img.sizes = '(max-width: 1560px) 90vw, 1400px';
+                img.srcset = `/assets/${p.cover.replace(/\.webp$/, '_sm.webp')} 1000w, /assets/${p.cover} 2000w`;
+            }
+            img.src = `/assets/${p.cover}`;
             img.alt = DISPLAY(p.name);
             frame.appendChild(img);
 
