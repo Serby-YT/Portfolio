@@ -183,6 +183,12 @@
                  manifestul; video.js il ascunde daca nu exista reel. -->
             <div class="reel-stage" id="reelStage">
                 <video class="reel-video" id="reelVideo" muted loop playsinline preload="none"></video>
+                <!-- Posterul se pune de aici, nu din video.js: apare odata cu pagina,
+                     fara sa astepte manifestul (acelasi fisier ca in preload-ul de sus). -->
+                <script>
+                    if (!document.documentElement.classList.contains('is-project'))
+                        document.getElementById('reelVideo').poster = '/assets/video/reel.webp';
+                </script>
                 <div class="reel-scrim" aria-hidden="true"></div>
                 <div class="reel-content">
                     <div class="section-badge" data-i18n="video.reel.badge">Showreel</div>
