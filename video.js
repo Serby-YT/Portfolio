@@ -81,6 +81,10 @@ document.addEventListener('DOMContentLoaded', async () => {
             const v = entry.target;
             if (entry.isIntersecting) {
                 if (!REDUCED_MOTION && v.dataset.autoplay === 'true') {
+                    /* Sursa INAINTE de play(): cele doua observatoare pot raspunde in
+                       orice ordine, iar daca lazyVideoSrc o punea dupa, incarcarea
+                       anula pornirea si clipul ramanea inghetat pe poster. */
+                    if (v.dataset.src && !v.src) v.src = v.dataset.src;
                     // play() da o promisiune respinsa daca browserul refuza
                     // pornirea automata; posterul ramane afisat, deci e ok.
                     v.play().catch(() => { });
